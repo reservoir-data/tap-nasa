@@ -16,9 +16,10 @@ Built with the [Meltano Tap SDK](https://sdk.meltano.com) for Singer Taps.
 
 ## Supported Python Versions
 
-- 3.12
 - 3.13
 - 3.14
+- 3.15
+- 3.16
 
 ## Settings
 
