@@ -21,13 +21,6 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    with:
-      runtime-paths: |
-        tap_nasa/**
-        tests/**
-        pyproject.toml
-        uv.lock
-        .github/workflows/**
     secrets:
       test-env: |
         TAP_NASA_API_KEY=${{ secrets.TAP_NASA_API_KEY }}

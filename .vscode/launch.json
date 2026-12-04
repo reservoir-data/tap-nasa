@@ -9,7 +9,7 @@
             "type": "debugpy",
             "request": "launch",
             "cwd": "${workspaceFolder}",
-            "program": "tap_nasa",
+            "program": "src/tap_nasa",
             "justMyCode": false,
             "args": [
                 "--config",
