@@ -72,21 +72,21 @@ tap-nasa --config CONFIG --discover > ./catalog.json
 ### Initialize your Development Environment
 
 ```bash
-pipx install hatch
+uv tool install --with tox-uv tox
 ```
 
 ### Create and Run Tests
 
-Run integration tests:
+Run all tests:
 
 ```bash
-hatch run test:integration
+tox run-parallel
 ```
 
 You can also test the `tap-nasa` CLI interface directly:
 
 ```bash
-hatch run sync:console -- --about --format=json
+uv run tap-nasa --about --format=json
 ```
 
 ### Testing with [Meltano](https://www.meltano.com)
