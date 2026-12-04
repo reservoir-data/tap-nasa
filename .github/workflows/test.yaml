@@ -3,98 +3,31 @@ name: Test tap-nasa
 on:
   push:
     branches: [main]
-    paths:
-      - tap_nasa/**
-      - tests/**
-      - pyproject.toml
-      - tox.ini
-      - uv.lock
-      - .github/workflows/test.yaml
-      - .python-version
   pull_request:
-    types: [opened, synchronize, reopened]
-    paths:
-      - tap_nasa/**
-      - tests/**
-      - pyproject.toml
-      - tox.ini
-      - uv.lock
-      - .github/workflows/test.yaml
-      - .python-version
-  workflow_dispatch:
+  merge_group:
   schedule:
-  # Run weekly on Monday at 12:00 PM UTC
   - cron: "0 12 * * 1"
-
-permissions:
-  contents: read
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  FORCE_COLOR: "1"
-  # renovate: datasource=pypi depName=tox
-  TOX_VERSION: ~=4.58.0
-  # renovate: datasource=pypi depName=tox-uv
-  TOX_UV_VERSION: ~=1.36.0
-  # renovate: datasource=pypi depName=uv
-  UV_VERSION: ~=0.13.10
+permissions: {}
 
 jobs:
-  build-package:
-    name: Build & verify package
-    runs-on: ubuntu-latest
-    outputs:
-      supported-python-versions: ${{ steps.baipp.outputs.supported_python_classifiers_json_array }}
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: hynek/build-and-inspect-python-package@v3.0.2
-        id: baipp
-
-  test:
-    name: Test
-    runs-on: ubuntu-latest
-    needs: build-package
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ${{ fromJson(needs.build-package.outputs.supported-python-versions) }}
-
-    steps:
-    - uses: actions/checkout@v7.0.1
-      with:
-        persist-credentials: false
-    - uses: astral-sh/setup-uv@v10.4.0
-      with:
-        python-version: ${{ matrix.python-version }}
-        version: ${{ env.UV_VERSION }}
-    - name: Run
-      env:
-        TAP_NASA_API_KEY: ${{ secrets.TAP_NASA_API_KEY }}
-        MATRIX_PYTHON_VERSION: ${{ matrix.python-version }}
-      run: >
-        uvx
-        --with "tox-uv${TOX_UV_VERSION}"
-        --with "tox${TOX_VERSION}"
-        tox -e "${MATRIX_PYTHON_VERSION}"
-
-  lint:
-    name: Lint
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v7.0.1
-      with:
-        persist-credentials: false
-    - uses: astral-sh/setup-uv@v10.4.0
-      with:
-        version: ${{ env.UV_VERSION }}
-    - run: uv tool install --with "tox-uv${TOX_UV_VERSION}" --from "tox${TOX_VERSION}" tox
-    - name: Static type checking
-      run: tox -e typing
-    - name: Unused, missing and transitive dependencies
-      run: tox -e dependencies
+  ci:
+    uses: reservoir-data/actions/.github/workflows/test-python.yml@v0.0.1a1
+    permissions:
+      contents: read
+      pull-requests: read
+    with:
+      runtime-paths: |
+        tap_nasa/**
+        tests/**
+        pyproject.toml
+        uv.lock
+        .github/workflows/**
+    secrets:
+      test-env: |
+        TAP_NASA_API_KEY=${{ secrets.TAP_NASA_API_KEY }}
